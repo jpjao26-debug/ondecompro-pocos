@@ -8,7 +8,7 @@ import sys
 import traceback
 
 from . import comparar, vipcommerce
-from .comum import DADOS, ler_json, log, salvar_json
+from .comum import DADOS, agora_br, ler_json, log, salvar_json
 
 COLETORES = list(vipcommerce.LOJAS)   # sanmichel, supervale, vilasul
 
@@ -16,6 +16,7 @@ COLETORES = list(vipcommerce.LOJAS)   # sanmichel, supervale, vilasul
 def main():
     escolhidos = [m.strip() for m in os.getenv("MERCADOS", ",".join(COLETORES)).split(",") if m.strip() in COLETORES]
     brutos, falhas = {}, []
+    relatorio = {"quando": agora_br().strftime("%d/%m/%Y %H:%M"), "mercados": {}}
 
     # uma loja de cada vez: o PC fica leve (as três juntas deixavam o PC sem memória)
     for m in escolhidos:
@@ -24,9 +25,11 @@ def main():
             brutos[m] = vipcommerce.coletar(m)
             salvar_json(DADOS / f"bruto_{m}.json", brutos[m])
             log(f"{m}: {len(brutos[m])} produtos")
+            relatorio["mercados"][m] = {"produtos": len(brutos[m])}
         except Exception as e:
             traceback.print_exc()
             falhas.append(m)
+            relatorio["mercados"][m] = {"produtos": len(getattr(e, "parcial", None) or []), "erro": traceback.format_exc()[-700:]}
             antigo = ler_json(DADOS / f"bruto_{m}.json") or []
             parcial = getattr(e, "parcial", None) or []
             if len(parcial) > len(antigo):
@@ -45,6 +48,8 @@ def main():
     if not brutos:
         log("Nenhuma loja coletada.")
         sys.exit(1)
+    # relatório da coleta (vai junto com o histórico para o GitHub: dá para ver o que falhou sem abrir o Actions)
+    salvar_json(DADOS / "relatorio_coleta.json", relatorio)
     comparar.gerar(brutos, [], [])
     if falhas:
         log(f"Atenção: falha na coleta de {', '.join(falhas)} (o app usa o que deu para ler)")
