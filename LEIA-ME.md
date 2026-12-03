@@ -1,29 +1,24 @@
-# OndeCompro em Poços de Caldas?
+# OndeCompro em Poços de Caldas
 
-App pessoal (sem fins comerciais) que compara os preços dos mercados de Poços de Caldas.
-Roda no mesmo PC do OndeCompro de Ubatuba, de segunda a sábado às 12:00 (junto com Ubatuba).
+App pessoal (sem fins comerciais) que compara os preços do San Michel, do Supervale e do Vila Sul.
+Link: https://jpjao26-debug.github.io/ondecompro-pocos/
 
-## Mercados
+## Como funciona (tudo na nuvem, sem usar o PC)
 
-| Mercado | De onde vem o preço |
+- O robô roda sozinho no GitHub, todos os dias, e publica o app.
+- **Para ver se deu certo:** https://github.com/jpjao26-debug/ondecompro-pocos/actions
+
+## O que tem nesta pasta
+
+| Arquivo / pasta | Para que serve |
 |---|---|
-| San Michel | Loja online (supersanmichel.com.br) · retirada na Av. Mansur Frayha, 875 |
-| Supervale | Loja online SuperVale Online (supervalesupermercados.com.br) |
-| Vila Sul | Loja online (vilasul.com.br) · Shopping Poços de Caldas |
+| `enviar_mudancas.bat` | Manda para o GitHub as mudanças que o Claude deixou na pasta. |
+| `coletor/` | O robô (Python). |
+| `site/` | O app. |
+| `dados/` | Histórico de preços. |
+| `nuvem/robo.yml` | Os horários e passos do robô no GitHub. |
 
-As três lojas usam a mesma plataforma (Vipcommerce, a mesma do Shibata), então um robô só
-(`coletor/vipcommerce.py`) coleta as três, ao mesmo tempo. Não tem encarte, então não precisa de chave de IA.
+## Se algo der errado
 
-## Instalar
-
-1. Crie no GitHub um repositório **público** chamado `ondecompro-pocos` (sem README).
-2. Dê dois cliques em `instalar.bat` e cole o endereço do repositório quando pedir.
-3. No GitHub: Settings → Pages → Branch **gh-pages** → Save.
-4. No celular, abra `https://SEU-USUARIO.github.io/ondecompro-pocos/` no Chrome e toque em **Instalar app**.
-
-## Arquivos úteis
-
-- `testar_lojas.bat` — teste rápido: lê só a primeira página de cada departamento das 3 lojas.
-- `rodar_agora.bat` — roda a coleta completa agora.
-- `publicar_site.bat` — envia o app (com os preços da última coleta) ao GitHub.
-- `logs/` — o resumo de cada coleta.
+- Em **Actions**, abra a última execução e veja o passo que ficou vermelho.
+- Para rodar na hora: **Actions → Robô de preços → Run workflow**.
